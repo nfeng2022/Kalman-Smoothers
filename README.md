@@ -45,13 +45,15 @@ $$
 
 ### Unscented Transform, Forward UKF & Backward RTS Smoother
 
-1. **Sigma-Point Unscented Transform (`ut_cubature_rule`)**: Generates $`2n + 1`$ deterministically weighted sigma points $`\mathcal{X}^{(i)} = \mathbf{m} \pm \sqrt{n + \lambda}\,\mathbf{L}_{:,i}`$ (with $`\mathbf{P} = \mathbf{L}\mathbf{L}^\top`$) to propagate mean, covariance, and cross-covariance $`\mathbf{C}_k`$ without requiring analytical Jacobians.
-2. **Forward Pass (`ut_kalman_filter`)**: Recursively computes causal filtered posteriors $`p(\mathbf{x}_k \mid y_{0:k}) = \mathcal{N}(\mathbf{m}_{k \mid k}, \mathbf{P}_{k \mid k})`$ from accelerometer observations $`y_k`$.
-3. **Backward RTS Pass (`ut_kalman_smoother`)**: Incorporates all future observations $`y_{k+1:N_t}`$ to compute exact smoothed posteriors $`p(\mathbf{x}_k \mid y_{0:N_t}) = \mathcal{N}(\mathbf{m}_{k \mid N_t}, \mathbf{P}_{k \mid N_t})`$:
+**1. Sigma-Point Unscented Transform (`ut_cubature_rule`)**: Generates $`2n + 1`$ deterministically weighted sigma points $`\mathcal{X}^{(i)} = \mathbf{m} \pm \sqrt{n + \lambda}\,\mathbf{L}_{:,i}`$ (with $`\mathbf{P} = \mathbf{L}\mathbf{L}^\top`$) to propagate mean, covariance, and cross-covariance $`\mathbf{C}_k`$ without requiring analytical Jacobians.
 
-   ```math
-   \mathbf{G}_k = \mathbf{C}_k \mathbf{P}_{k+1 \mid k}^{-1}, \qquad \mathbf{m}_{k \mid N_t} = \mathbf{m}_{k \mid k} + \mathbf{G}_k(\mathbf{m}_{k+1 \mid N_t} - \mathbf{m}_{k+1 \mid k}), \qquad \mathbf{P}_{k \mid N_t} = \mathbf{P}_{k \mid k} + \mathbf{G}_k(\mathbf{P}_{k+1 \mid N_t} - \mathbf{P}_{k+1 \mid k})\mathbf{G}_k^\top
-   ```
+**2. Forward Pass (`ut_kalman_filter`)**: Recursively computes causal filtered posteriors $`p(\mathbf{x}_k \mid y_{0:k}) = \mathcal{N}(\mathbf{m}_{k \mid k}, \mathbf{P}_{k \mid k})`$ from accelerometer observations $`y_k`$.
+
+**3. Backward RTS Pass (`ut_kalman_smoother`)**: Incorporates all future observations $`y_{k+1:N_t}`$ to compute exact smoothed posteriors $`p(\mathbf{x}_k \mid y_{0:N_t}) = \mathcal{N}(\mathbf{m}_{k \mid N_t}, \mathbf{P}_{k \mid N_t})`$:
+
+$$
+\mathbf{G}_k = \mathbf{C}_k \mathbf{P}_{k+1 \mid k}^{-1}, \qquad \mathbf{m}_{k \mid N_t} = \mathbf{m}_{k \mid k} + \mathbf{G}_k(\mathbf{m}_{k+1 \mid N_t} - \mathbf{m}_{k+1 \mid k}), \qquad \mathbf{P}_{k \mid N_t} = \mathbf{P}_{k \mid k} + \mathbf{G}_k(\mathbf{P}_{k+1 \mid N_t} - \mathbf{P}_{k+1 \mid k})\mathbf{G}_k^\top
+$$
 
 ---
 
